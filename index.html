@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Symphony of Lights | RRG Soft</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600&family=Space+Grotesk:wght@300;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --primary: #00ffff;
+      --secondary: #aa00ff;
+      --glass: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-shine: rgba(255, 255, 255, 0.15);
+      --bg-dark: #05050a;
+      --font-main: 'Outfit', sans-serif;
+      --font-display: 'Space Grotesk', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg-dark);
+      font-family: var(--font-main);
+      color: white;
+    }
+
+    #app {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Cinematics Background for UI */
+    .ui-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 40px;
+    }
+
+    /* Logo / Header area */
+    .header-ui {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: auto;
+    }
+
+    .logo-mark {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #fff, var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0.9;
+    }
+
+    /* Floating Dock Controls */
+    .control-dock {
+      align-self: center;
+      background: rgba(10, 10, 20, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 15px 30px;
+      display: flex;
+      gap: 25px;
+      align-items: center;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      pointer-events: auto;
+      transform: translateY(100px);
+      /* Hidden initially */
+      opacity: 0;
+      transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      margin-bottom: 20px;
+    }
+
+    .control-dock.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .dock-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.5;
+      font-weight: 600;
+    }
+
+    .styled-select {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-family: var(--font-main);
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .styled-select:hover {
+      background: var(--glass-shine);
+      border-color: var(--primary);
+    }
+
+    .styled-select option {
+      background: #1a1a2e;
+      color: white;
+    }
+
+    /* Toggles */
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(255, 255, 255, 0.1);
+      transition: .4s;
+      border-radius: 34px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    input:checked+.slider {
+      background-color: var(--primary);
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+    }
+
+    input:checked+.slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Color Input */
+    .color-wrapper {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--glass-border);
+      cursor: pointer;
+      position: relative;
+      transition: 0.3s;
+    }
+
+    .color-wrapper:hover {
+      transform: scale(1.1);
+      border-color: white;
+    }
+
+    input[type="color"] {
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      opacity: 0;
+      /* Hidden but clickable */
+    }
+
+    /* Fake color dot */
+    .color-dot {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      pointer-events: none;
+    }
+
+    /* Camera Preview */
+    #video-container {
+      position: absolute;
+      bottom: 30px;
+      right: 30px;
+      width: 180px;
+      height: 135px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #000;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      display: none;
+      /* Controlled by JS */
+      z-index: 20;
+      pointer-events: auto;
+      transform-origin: bottom right;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    #video-container:hover {
+      transform: scale(1.05);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      transform: scaleX(-1);
+      object-fit: cover;
+      opacity: 0.8;
+    }
+
+    /* Overlay / Landing */
+    #overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, rgba(16, 16, 32, 0.9) 0%, #000000 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      transition: opacity 0.8s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    #overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      text-align: center;
+      max-width: 600px;
+      padding: 40px;
+      position: relative;
+    }
+
+    /* Artistic Circle decoration */
+    .art-circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      animation: spin 20s linear infinite;
+      pointer-events: none;
+    }
+
+    .art-circle::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 20px var(--primary);
+    }
+
+    @keyframes spin {
+      100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 64px;
+      margin: 0 0 20px 0;
+      background: linear-gradient(135deg, #fff 0%, #aaccff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -2px;
+      text-shadow: 0 0 40px rgba(170, 204, 255, 0.3);
+    }
+
+    p {
+      font-size: 18px;
+      color: rgba(255, 255, 255, 0.6);
+      line-height: 1.6;
+      margin-bottom: 40px;
+      font-weight: 300;
+    }
+
+    .btn-primary {
+      background: white;
+      color: black;
+      padding: 16px 48px;
+      border-radius: 100px;
+      font-size: 18px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: var(--font-display);
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 50px rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .loading-indicator {
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--primary);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .loading-indicator::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--primary);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: rotate 1s linear infinite;
+    }
+
+    @keyframes rotate {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Credits */
+    .credits {
+      position: absolute;
+      bottom: 30px;
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 1px;
+      pointer-events: none;
+    }
+
+    .credits a {
+      color: var(--secondary);
+      text-decoration: none;
+      pointer-events: auto;
+      transition: 0.3s;
+    }
+
+    .credits a:hover {
+      color: white;
+      text-shadow: 0 0 10px var(--secondary);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app"></div>
+
+  <!-- UI Layer -->
+  <div class="ui-layer">
+
+    <!-- Top Header -->
+    <div class="header-ui">
+      <div class="logo-mark" data-i18n="title">SYMPHONY</div>
+
+      <!-- Language Selector -->
+      <div class="dock-item">
+        <select id="lang-select" class="styled-select"
+          style="background: rgba(0,0,0,0.5); border: none; font-size: 12px;">
+          <option value="uz">UZ</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Bottom Dock -->
+    <div id="ui-controls" class="control-dock">
+      <!-- Visual Mode -->
+      <div class="dock-item">
+        <select id="mode-select" class="styled-select">
+          <option value="classic" data-i18n="modes.classic">Classic</option>
+          <option value="cosmic" data-i18n="modes.cosmic">Cosmic</option>
+          <option value="zen" data-i18n="modes.zen">Zen</option>
+          <option value="flower" data-i18n="modes.flower">Flower</option>
+          <option value="fireworks" data-i18n="modes.fireworks">Fireworks</option>
+        </select>
+        <span class="dock-label" data-i18n="modeTitle">Mode</span>
+      </div>
+
+      <!-- Color -->
+      <div class="dock-item">
+        <div class="color-wrapper">
+          <div class="color-dot"></div>
+          <input type="color" id="particle-color" value="#00ffff">
+        </div>
+        <span class="dock-label" data-i18n="colorLabel">Color</span>
+      </div>
+
+      <!-- Sustain -->
+      <div class="dock-item">
+        <label class="toggle-switch">
+          <input type="checkbox" id="sustain-check" checked>
+          <span class="slider"></span>
+        </label>
+        <span class="dock-label" data-i18n="sustainLabel">Sustain</span>
+      </div>
+
+      <!-- Hands -->
+      <div class="dock-item">
+        <label class="toggle-switch">
+          <input type="checkbox" id="show-hands-check">
+          <span class="slider"></span>
+        </label>
+        <span class="dock-label" data-i18n="showHandsLabel">Hands</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Camera Preview (Floating) -->
+  <div id="video-container">
+    <video class="input_video" playsinline></video>
+  </div>
+
+  <!-- Intro Overlay -->
+  <div id="overlay">
+    <div class="art-circle"></div>
+    <div class="hero-content">
+      <h1 data-i18n="title">SYMPHONY</h1>
+      <p data-i18n="subtitle">Experience music through movement in a world of light.</p>
+
+      <button id="start-btn" class="btn-primary" data-i18n="enterBtn">START EXPERIENCE</button>
+
+      <div id="loading-text" class="loading-indicator">
+        <span data-i18n="loading">SYSTEM INITIALIZING...</span>
+      </div>
+    </div>
+
+    <div class="credits">
+      <span data-i18n="credits">ENGINEERED BY RRG SOFT</span> • <a href="https://t.me/rrgfcoder"
+        target="_blank">@rrgfcoder</a>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
